@@ -17,7 +17,7 @@ export class Ball {
         this.radius = layout.ballRadius;
 
         this.graphic = new Graphics();
-        this.graphic.zIndex = 10;
+        this.graphic.zIndex = 40;
         this.draw();
         this.app.stage.addChild(this.graphic);
 
@@ -45,6 +45,14 @@ export class Ball {
         this.radius = nextRadius;
         Body.scale(this.body, scale, scale);
         this.draw();
+    }
+
+    renderAboveHoop() {
+        this.graphic.zIndex = 40;
+    }
+
+    renderInsideHoop() {
+        this.graphic.zIndex = 10;
     }
 
     shootFromDrag(start: Point, end: Point, layout: GameLayout) {
@@ -78,6 +86,8 @@ export class Ball {
     }
 
     respawn(layout: GameLayout) {
+        this.renderAboveHoop();
+
         Body.setPosition(this.body, layout.ballSpawn);
 
         Body.setVelocity(this.body, {

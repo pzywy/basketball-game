@@ -21,19 +21,19 @@ export function createLayout(width: number, height: number): GameLayout {
         Math.min(width, height);
 
     const scale =
-        clamp(shortestSide / 430, 0.82, 1.35);
+        clamp(shortestSide / 390, 0.82, 1.28);
 
     const ballRadius =
-        clamp(shortestSide * 0.082, 30, 48);
+        clamp(shortestSide * 0.087, 30, 46);
 
     const rimWidth =
         ballRadius * 3.15;
 
     const hoopX =
-        clamp(width * 0.72, rimWidth * 0.75, width - rimWidth * 0.58);
+        width / 2;
 
     const hoopY =
-        clamp(height * 0.28, ballRadius * 3, height * 0.42);
+        clamp(height * 0.2, ballRadius * 3.2, height * 0.3);
 
     return {
         width,
@@ -48,8 +48,8 @@ export function createLayout(width: number, height: number): GameLayout {
             sensorHeight: Math.max(5, ballRadius * 0.16)
         },
         ballSpawn: {
-            x: clamp(width * 0.28, ballRadius * 1.6, width * 0.5),
-            y: height - ballRadius * 3.3
+            x: width / 2,
+            y: height - ballRadius * 3.6
         },
         floorHeight: Math.max(36, ballRadius * 1.15)
     };

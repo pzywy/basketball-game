@@ -31,14 +31,14 @@ export class Court {
             .clear()
             .rect(0, 0, width, height)
             .fill(0x182d3a)
-            .rect(0, height * 0.62, width, height * 0.38)
+            .rect(0, height * 0.58, width, height * 0.42)
             .fill(0xb97835)
-            .moveTo(0, height * 0.62)
-            .lineTo(width, height * 0.62)
+            .moveTo(0, height * 0.58)
+            .lineTo(width, height * 0.58)
             .stroke({width: 3, color: 0xf3d4a1, alpha: 0.9})
-            .arc(width * 0.28, height + ballRadius * 1.1, ballRadius * 4.8, Math.PI, Math.PI * 2)
+            .arc(width / 2, height + ballRadius * 1.1, ballRadius * 4.9, Math.PI, Math.PI * 2)
             .stroke({width: 3, color: 0xf3d4a1, alpha: 0.72})
-            .circle(width * 0.28, height * 0.62, Math.max(3, ballRadius * 0.13))
+            .circle(width / 2, height * 0.58, Math.max(3, ballRadius * 0.13))
             .fill(0xf3d4a1);
 
         this.floorGraphic

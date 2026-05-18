@@ -62,6 +62,11 @@ export class Hoop {
         this.setX(this.layout.hoop.x + offset);
     }
 
+    setRimCollisionEnabled(enabled: boolean) {
+        this.leftRim.isSensor = !enabled;
+        this.rightRim.isSensor = !enabled;
+    }
+
     private setX(x: number) {
         const {y, rimWidth, rimThickness} =
             this.layout.hoop;

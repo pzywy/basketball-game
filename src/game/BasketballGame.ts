@@ -35,9 +35,12 @@ export class BasketballGame {
     }
 
     async start() {
+        const resizeTarget =
+            this.canvas.parentElement ?? this.canvas;
+
         await this.app.init({
             canvas: this.canvas,
-            resizeTo: this.canvas,
+            resizeTo: resizeTarget,
             antialias: true,
             backgroundAlpha: 1,
             resolution: Math.min(window.devicePixelRatio || 1, 2),
@@ -138,9 +141,24 @@ export class BasketballGame {
             }
 
             this.hoop.update(this.score, now);
+            this.updateBallHoopInteraction();
             this.checkRespawn(now);
             this.ball.update();
         });
+    }
+
+    private updateBallHoopInteraction() {
+        const movingUp =
+            this.ball.body.velocity.y < 0;
+
+        this.hoop.setRimCollisionEnabled(!movingUp);
+
+        if (this.ballState === "scored") {
+            this.ball.renderInsideHoop();
+            return;
+        }
+
+        this.ball.renderAboveHoop();
     }
 
     private checkRespawn(now: number) {
@@ -151,6 +169,16 @@ export class BasketballGame {
             x < -this.layout.ballRadius * 4
             || x > this.layout.width + this.layout.ballRadius * 4
             || y > this.layout.height + this.layout.ballRadius * 4;
+
+        const rollingOnFloor =
+            this.ballState !== "ready"
+            && this.floorResetAt === null
+            && y + this.layout.ballRadius >= this.layout.height - 2
+            && Math.abs(this.ball.body.velocity.y) < 1.2;
+
+        if (rollingOnFloor) {
+            this.floorResetAt = now + 280;
+        }
 
         if (
             offscreen
@@ -167,6 +195,7 @@ export class BasketballGame {
         this.canScore = false;
         this.floorResetAt = null;
         this.ballState = "ready";
+        this.hoop.setRimCollisionEnabled(true);
         this.ball.respawn(this.layout);
     }
 
