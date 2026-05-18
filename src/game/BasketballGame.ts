@@ -1,445 +1,192 @@
-import {
-    Application,
-    FederatedPointerEvent,
-    Graphics
-} from "pixi.js";
+import {Application, Text} from "pixi.js";
+import {Engine, Events, Runner} from "matter-js";
+import {Ball} from "./Ball";
+import {Court} from "./Court";
+import {Hoop} from "./Hoop";
+import {InputController} from "./InputController";
+import {createLayout, GameLayout} from "./Layout";
 
-import {
-    Engine,
-    Events,
-    Runner,
-    Bodies,
-    Body,
-    World
-} from "matter-js";
+type BallState =
+    "ready"
+    | "shot"
+    | "scored";
 
 export class BasketballGame {
-    private canScore = true;
-
-    private app!: Application;
+    private readonly app = new Application();
 
     private engine!: Engine;
-
     private runner!: Runner;
+    private layout!: GameLayout;
 
-    private ballGraphic!: Graphics;
+    private ball!: Ball;
+    private hoop!: Hoop;
+    private court!: Court;
+    private input!: InputController;
+    private scoreText!: Text;
 
-    private ballBody!: Body;
-
-    private basket!: Graphics;
-
-    private leftRim!: Matter.Body;
-    private rightRim!: Matter.Body;
-    private basketSensor!: Matter.Body;
-
+    private canScore = true;
     private score = 0;
-
-    private startX = 0;
-    private startY = 0;
-
-    async start() {
-
-        this.app = new Application();
-
-        await this.app.init({
-            canvas: this.canvas,
-            resizeTo: this.canvas
-        });
-
-        this.createPhysics();
-
-        this.createBall();
-
-        this.createBasket();
-
-        this.setupScoreDetection()
-
-        this.handleInputs();
-
-        this.startLoop();
-
-    }
+    private ballState: BallState = "ready";
+    private floorResetAt: number | null = null;
 
     constructor(
-        private canvas: HTMLCanvasElement
+        private readonly canvas: HTMLCanvasElement
     ) {
     }
 
-    private createPhysics() {
-
-        this.engine = Engine.create();
-
-        this.runner = Runner.create();
-
-        Runner.run(
-            this.runner,
-            this.engine
-        );
-
-        const width = this.canvas.width
-        const height = this.canvas.height
-        const floorHeight = 40
-
-        const floor = Bodies.rectangle(
-            width / 2,
-            height + floorHeight / 2,
-            width,
-            floorHeight,
-            {
-                isStatic: true
-            }
-        );
-
-        World.add(
-            this.engine.world,
-            floor
-        );
-
-    }
-
-    private createBall() {
-
-        this.ballGraphic =
-            new Graphics()
-                .circle(0, 0, 30)
-                .fill("orange");
-
-        this.app.stage.addChild(
-            this.ballGraphic
-        );
-
-        this.ballBody =
-            Bodies.circle(
-                300,
-                500,
-                30,
-                {
-                    restitution: .8
-                }
-            );
-
-        World.add(
-            this.engine.world,
-            this.ballBody
-        );
-
-    }
-
-    private createBasket() {
-
-        const x = 600;
-        const y = 250;
-
-        this.leftRim = Bodies.rectangle(
-            x - 50,
-            y,
-            10,
-            10,
-            {
-                isStatic: true
-            }
-        );
-
-        this.rightRim = Bodies.rectangle(
-            x + 50,
-            y,
-            10,
-            10,
-            {
-                isStatic: true
-            }
-        );
-
-        this.basketSensor = Bodies.rectangle(
-            x,
-            y + 20,
-            80,
-            5,
-            {
-                isStatic: true,
-                isSensor: true
-            }
-        );
-
-        World.add(
-            this.engine.world,
-            [
-                this.leftRim,
-                this.rightRim,
-                this.basketSensor
-            ]
-        );
-
-        // prosta wizualizacja obręczy
-        this.basket = new Graphics()
-            .moveTo(-50, 0)
-            .lineTo(50, 0)
-            .stroke({
-                width: 5,
-                color: "red"
-            });
-
-        this.basket.x = x;
-        this.basket.y = y;
-
-        this.app.stage.addChild(
-            this.basket
-        );
-    }
-
-    private handleInputs() {
-
-        this.app.stage.eventMode =
-            "static";
-
-        this.app.stage.hitArea =
-            this.app.screen;
-
-        this.app.stage.on(
-            "pointerdown",
-            e => {
-
-                this.startX =
-                    e.global.x;
-
-                this.startY =
-                    e.global.y;
-
-            }
-        );
-
-        const release = (e: FederatedPointerEvent) => {
-
-            const dx =
-                e.global.x
-                - this.startX;
-
-            const dy =
-                this.startY
-                - e.global.y;
-
-            const force = .02;
-
-            Body.setVelocity(
-                this.ballBody,
-                {
-                    x: dx * force,
-                    y: -dy * force * 2
-                }
-            );
-
-        };
-
-        this.app.stage.on(
-            "pointerup",
-            release
-        );
-
-        this.app.stage.on(
-            "pointerupoutside",
-            release
-        );
-
-    }
-
-    private startLoop() {
-
-        this.app.ticker.add(() => {
-
-            this.ballGraphic.x =
-                this.ballBody.position.x;
-
-            this.ballGraphic.y =
-                this.ballBody.position.y;
-
-
-            if (
-                this.ballBody.position.y
-                < this.basketSensor.position.y
-            ) {
-
-                this.canScore = true;
-
-            }
-
-            this.checkRespawn();
-
-            this.updateBasket();
-
+    async start() {
+        await this.app.init({
+            canvas: this.canvas,
+            resizeTo: this.canvas,
+            antialias: true,
+            backgroundAlpha: 1,
+            resolution: Math.min(window.devicePixelRatio || 1, 2),
+            autoDensity: true
         });
 
+        this.layout = this.createCurrentLayout();
+        this.app.stage.sortableChildren = true;
+        this.createPhysics();
+        this.createWorld();
+        this.createScoreboard();
+        this.setupScoreDetection();
+        this.startLoop();
+
+        window.addEventListener("resize", this.handleResize);
     }
 
-    private checkRespawn() {
+    private createPhysics() {
+        this.engine = Engine.create();
+        this.engine.gravity.y = 1.05;
 
-        const x =
-            this.ballBody.position.x;
-
-        const y =
-            this.ballBody.position.y;
-
-        const w =
-            this.canvas.width;
-
-        const h =
-            this.canvas.height;
-
-        const offLeft =
-            x < -100;
-
-        const offRight =
-            x > w + 100;
-
-        const offBottom =
-            y > h + 100;
-
-        const tooHigh =
-            y < -200;
-
-        if (
-            !tooHigh &&
-            (
-                offLeft
-                || offRight
-                || offBottom
-            )
-        ) {
-
-            this.respawnBall();
-
-        }
-
+        this.runner = Runner.create();
+        Runner.run(this.runner, this.engine);
     }
 
-    private updateBasket() {
+    private createWorld() {
+        this.court = new Court(this.app, this.engine.world, this.layout);
+        this.hoop = new Hoop(this.app, this.engine.world, this.layout);
+        this.ball = new Ball(this.app, this.engine.world, this.layout);
 
-        if (
-            this.score < 10
-        ) {
-            return;
-        }
-
-        const offset =
-
-            Math.sin(
-                performance.now()
-                * 0.002
-            ) * 80;
-
-        const x =
-            600 + offset;
-
-        this.basket.x = x;
-
-        Body.setPosition(
-            this.leftRim,
-            {
-                x: x - 50,
-                y: 250
+        this.input = new InputController(this.app, {
+            canStartShot: () => this.ballState === "ready",
+            onShot: (start, end) => {
+                this.ballState = "shot";
+                this.ball.shootFromDrag(start, end, this.layout);
             }
-        );
-
-        Body.setPosition(
-            this.rightRim,
-            {
-                x: x + 50,
-                y: 250
-            }
-        );
-
-        Body.setPosition(
-            this.basketSensor,
-            {
-                x: x,
-                y: 270
-            }
-        );
-
+        });
     }
 
-    private respawnBall() {
-
-        Body.setPosition(
-            this.ballBody,
-            {
-                x:
-                    this.canvas.width / 2,
-
-                y:
-                    this.canvas.height - 150
+    private createScoreboard() {
+        this.scoreText = new Text({
+            text: "0",
+            style: {
+                fill: 0xffffff,
+                fontFamily: "Arial, sans-serif",
+                fontSize: Math.max(24, this.layout.ballRadius * 0.86),
+                fontWeight: "700"
             }
-        );
+        });
 
-        Body.setVelocity(
-            this.ballBody,
-            {
-                x: 0,
-                y: 0
-            }
-        );
-
-        Body.setAngularVelocity(
-            this.ballBody,
-            0
-        );
-
+        this.scoreText.x = this.layout.ballRadius * 0.55;
+        this.scoreText.y = this.layout.ballRadius * 0.4;
+        this.app.stage.addChild(this.scoreText);
     }
 
     private setupScoreDetection() {
+        Events.on(this.engine, "collisionStart", (event) => {
+            for (const pair of event.pairs) {
+                const bodies = [
+                    pair.bodyA,
+                    pair.bodyB
+                ];
 
-        Events.on(
-            this.engine,
-            "collisionStart",
-            (event) => {
+                const scored =
+                    bodies.includes(this.ball.body)
+                    && bodies.includes(this.hoop.sensor)
+                    && this.canScore
+                    && this.ball.body.velocity.y > 0;
 
-                for (
-                    const pair of event.pairs
-                    ) {
-
-                    const bodies = [
-                        pair.bodyA,
-                        pair.bodyB
-                    ];
-
-                    const collision =
-
-                        bodies.includes(
-                            this.ballBody
-                        )
-
-                        &&
-
-                        bodies.includes(
-                            this.basketSensor
-                        );
-
-                    if (
-                        collision
-                        && this.canScore
-                    ) {
-
-                        // tylko gdy piłka spada
-                        if (
-                            this.ballBody.velocity.y > 0
-                        ) {
-
-                            this.score++;
-
-                            console.log(
-                                "score",
-                                this.score
-                            );
-
-                            this.canScore = false;
-
-                        }
-
-                    }
-
+                if (scored) {
+                    this.score++;
+                    this.scoreText.text = String(this.score);
+                    this.canScore = false;
+                    this.ballState = "scored";
+                    this.ball.slowAfterScore();
                 }
 
-            }
-        );
+                const hitFloorAfterShot =
+                    this.ballState !== "ready"
+                    && bodies.includes(this.ball.body)
+                    && bodies.includes(this.court.floorBody)
+                    && this.floorResetAt === null;
 
+                if (hitFloorAfterShot) {
+                    this.floorResetAt = performance.now() + 280;
+                }
+            }
+        });
+    }
+
+    private startLoop() {
+        this.app.ticker.add(() => {
+            const now =
+                performance.now();
+
+            if (this.ball.body.position.y < this.hoop.sensor.position.y) {
+                this.canScore = true;
+            }
+
+            this.hoop.update(this.score, now);
+            this.checkRespawn(now);
+            this.ball.update();
+        });
+    }
+
+    private checkRespawn(now: number) {
+        const {x, y} =
+            this.ball.body.position;
+
+        const offscreen =
+            x < -this.layout.ballRadius * 4
+            || x > this.layout.width + this.layout.ballRadius * 4
+            || y > this.layout.height + this.layout.ballRadius * 4;
+
+        if (
+            offscreen
+            || (
+                this.floorResetAt !== null
+                && now >= this.floorResetAt
+            )
+        ) {
+            this.resetBall();
+        }
+    }
+
+    private resetBall() {
+        this.canScore = false;
+        this.floorResetAt = null;
+        this.ballState = "ready";
+        this.ball.respawn(this.layout);
+    }
+
+    private readonly handleResize = () => {
+        this.layout = this.createCurrentLayout();
+        this.court.resize(this.layout);
+        this.hoop.resize(this.layout);
+        this.ball.resize(this.layout);
+        this.resetBall();
+        this.input.resize();
+
+        this.scoreText.style.fontSize = Math.max(24, this.layout.ballRadius * 0.86);
+        this.scoreText.x = this.layout.ballRadius * 0.55;
+        this.scoreText.y = this.layout.ballRadius * 0.4;
+    };
+
+    private createCurrentLayout() {
+        return createLayout(
+            this.app.screen.width,
+            this.app.screen.height
+        );
     }
 }
