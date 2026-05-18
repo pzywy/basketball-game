@@ -1,6 +1,8 @@
 import {Application, Container, Graphics} from "pixi.js";
 import {Bodies, Body, World} from "matter-js";
 import {GameLayout} from "./Layout";
+import {GAME_CONFIG, getDifficultySettings} from "./GameConfig";
+import {clamp} from "./math";
 
 export class Hoop {
     readonly leftRim: Body;
@@ -17,6 +19,7 @@ export class Hoop {
     private rimBodySize = 10;
     private sensorBodyWidth = 80;
     private sensorBodyHeight = 5;
+    private currentRimWidth = 80;
 
     constructor(
         private readonly app: Application,
@@ -46,20 +49,50 @@ export class Hoop {
 
     resize(layout: GameLayout) {
         this.layout = layout;
+        this.currentRimWidth = layout.hoop.rimWidth;
         this.resizePhysics();
         this.draw();
-        this.setX(layout.hoop.x);
+        this.setPosition(layout.hoop.x, layout.hoop.y);
     }
 
     update(score: number, now: number) {
-        if (score < 10) {
-            return;
+        const settings =
+            getDifficultySettings(score);
+
+        const nextRimWidth =
+            this.getRimWidth(settings.hoopWidthInBallDiameters);
+
+        if (nextRimWidth !== this.currentRimWidth) {
+            this.currentRimWidth = nextRimWidth;
+            this.resizePhysics();
+            this.draw();
         }
 
-        const offset =
-            Math.sin(now * 0.002) * this.layout.ballRadius * 2.1;
+        const xOffset =
+            Math.sin(now * settings.horizontalSpeed)
+            * settings.horizontalMove
+            * this.layout.ballRadius;
 
-        this.setX(this.layout.hoop.x + offset);
+        const yOffset =
+            Math.sin(now * settings.verticalSpeed)
+            * settings.verticalMove
+            * this.layout.ballRadius;
+
+        const nextX =
+            clamp(
+                this.layout.hoop.x + xOffset,
+                this.currentRimWidth * 0.55,
+                this.layout.width - this.currentRimWidth * 0.55
+            );
+
+        const nextY =
+            clamp(
+                this.layout.hoop.y + yOffset,
+                this.layout.ballRadius * 2.2,
+                this.layout.height * 0.42
+            );
+
+        this.setPosition(nextX, nextY);
     }
 
     setRimCollisionEnabled(enabled: boolean) {
@@ -67,8 +100,8 @@ export class Hoop {
         this.rightRim.isSensor = !enabled;
     }
 
-    private setX(x: number) {
-        const {y, rimWidth, rimThickness} =
+    private setPosition(x: number, y: number) {
+        const {rimThickness} =
             this.layout.hoop;
 
         this.backLayer.x = x;
@@ -77,12 +110,12 @@ export class Hoop {
         this.frontLayer.y = y;
 
         Body.setPosition(this.leftRim, {
-            x: x - rimWidth / 2,
+            x: x - this.currentRimWidth / 2,
             y
         });
 
         Body.setPosition(this.rightRim, {
-            x: x + rimWidth / 2,
+            x: x + this.currentRimWidth / 2,
             y
         });
 
@@ -93,7 +126,7 @@ export class Hoop {
     }
 
     private resizePhysics() {
-        const {rimWidth, rimThickness, sensorHeight} =
+        const {rimThickness, sensorHeight} =
             this.layout.hoop;
 
         const rimBodySize =
@@ -108,17 +141,34 @@ export class Hoop {
 
         Body.scale(
             this.sensor,
-            rimWidth / this.sensorBodyWidth,
+            this.currentRimWidth / this.sensorBodyWidth,
             sensorHeight / this.sensorBodyHeight
         );
 
-        this.sensorBodyWidth = rimWidth;
+        this.sensorBodyWidth = this.currentRimWidth;
         this.sensorBodyHeight = sensorHeight;
     }
 
+    private getRimWidth(widthInBallDiameters: number) {
+        const {initialWidthInBallDiameters, minWidthInBallDiameters} =
+            GAME_CONFIG.hoop;
+
+        const safeWidthInBallDiameters =
+            clamp(
+                widthInBallDiameters,
+                minWidthInBallDiameters,
+                initialWidthInBallDiameters
+            );
+
+        return this.layout.ballRadius * 2 * safeWidthInBallDiameters;
+    }
+
     private draw() {
-        const {rimWidth, rimThickness} =
+        const {rimThickness} =
             this.layout.hoop;
+
+        const rimWidth =
+            this.currentRimWidth;
 
         const boardWidth =
             rimWidth * 1.65;

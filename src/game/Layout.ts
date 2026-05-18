@@ -1,4 +1,5 @@
 import {clamp, Point} from "./math";
+import {GAME_CONFIG} from "./GameConfig";
 
 export interface GameLayout {
     width: number;
@@ -20,20 +21,31 @@ export function createLayout(width: number, height: number): GameLayout {
     const shortestSide =
         Math.min(width, height);
 
+    const {layout, hoop} =
+        GAME_CONFIG;
+
     const scale =
-        clamp(shortestSide / 390, 0.82, 1.28);
+        clamp(shortestSide / layout.baseWidth, layout.minScale, layout.maxScale);
 
     const ballRadius =
-        clamp(shortestSide * 0.087, 30, 46);
+        clamp(
+            shortestSide * layout.ballRadiusByWidth,
+            layout.minBallRadius,
+            layout.maxBallRadius
+        );
 
     const rimWidth =
-        ballRadius * 3.15;
+        ballRadius * 2 * hoop.initialWidthInBallDiameters;
 
     const hoopX =
         width / 2;
 
     const hoopY =
-        clamp(height * 0.2, ballRadius * 3.2, height * 0.3);
+        clamp(
+            height * layout.hoopYByHeight,
+            ballRadius * layout.minHoopYInBallRadii,
+            height * layout.maxHoopYByHeight
+        );
 
     return {
         width,
@@ -44,13 +56,19 @@ export function createLayout(width: number, height: number): GameLayout {
             x: hoopX,
             y: hoopY,
             rimWidth,
-            rimThickness: ballRadius * 0.22,
-            sensorHeight: Math.max(5, ballRadius * 0.16)
+            rimThickness: ballRadius * hoop.rimThicknessInBallRadii,
+            sensorHeight: Math.max(
+                hoop.minSensorHeight,
+                ballRadius * hoop.sensorHeightInBallRadii
+            )
         },
         ballSpawn: {
             x: width / 2,
-            y: height - ballRadius * 3.6
+            y: height - ballRadius * layout.ballSpawnBottomOffsetInRadii
         },
-        floorHeight: Math.max(36, ballRadius * 1.15)
+        floorHeight: Math.max(
+            layout.minFloorHeight,
+            ballRadius * layout.floorHeightInRadii
+        )
     };
 }

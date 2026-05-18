@@ -26,6 +26,7 @@ export class BasketballGame {
 
     private canScore = true;
     private score = 0;
+    private activeDifficultyScore = 0;
     private ballState: BallState = "ready";
     private floorResetAt: number | null = null;
 
@@ -140,7 +141,7 @@ export class BasketballGame {
                 this.canScore = true;
             }
 
-            this.hoop.update(this.score, now);
+            this.hoop.update(this.activeDifficultyScore, now);
             this.updateBallHoopInteraction();
             this.checkRespawn(now);
             this.ball.update();
@@ -194,6 +195,7 @@ export class BasketballGame {
     private resetBall() {
         this.canScore = false;
         this.floorResetAt = null;
+        this.activeDifficultyScore = this.score;
         this.ballState = "ready";
         this.hoop.setRimCollisionEnabled(true);
         this.ball.respawn(this.layout);
