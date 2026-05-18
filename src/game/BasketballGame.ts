@@ -29,6 +29,7 @@ export class BasketballGame {
     private activeDifficultyScore = 0;
     private ballState: BallState = "ready";
     private floorResetAt: number | null = null;
+    private paused = false;
 
     constructor(
         private readonly canvas: HTMLCanvasElement
@@ -57,6 +58,18 @@ export class BasketballGame {
         this.startLoop();
 
         window.addEventListener("resize", this.handleResize);
+    }
+
+    restart() {
+        this.score = 0;
+        this.activeDifficultyScore = 0;
+        this.scoreText.text = "0";
+        this.resetBall();
+    }
+
+    setPaused(paused: boolean) {
+        this.paused = paused;
+        this.runner.enabled = !paused;
     }
 
     private createPhysics() {
@@ -134,6 +147,10 @@ export class BasketballGame {
 
     private startLoop() {
         this.app.ticker.add(() => {
+            if (this.paused) {
+                return;
+            }
+
             const now =
                 performance.now();
 

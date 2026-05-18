@@ -2,6 +2,7 @@ import {Application, Graphics} from "pixi.js";
 import {Bodies, Body, World} from "matter-js";
 import {GameLayout} from "./Layout";
 import {Point} from "./math";
+import {GAME_CONFIG} from "./GameConfig";
 
 export class Ball {
     readonly body: Body;
@@ -62,15 +63,18 @@ export class Ball {
         const dy =
             start.y - end.y;
 
+        const {shot} =
+            GAME_CONFIG;
+
         const force =
-            0.021 * layout.scale;
+            shot.force * layout.scale;
 
         Body.setVelocity(this.body, {
             x: dx * force,
-            y: -dy * force * 1.85
+            y: -dy * force * shot.verticalBoost
         });
 
-        Body.setAngularVelocity(this.body, dx * 0.0018);
+        Body.setAngularVelocity(this.body, dx * shot.spin);
     }
 
     slowAfterScore() {

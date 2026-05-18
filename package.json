@@ -4,6 +4,9 @@
   "main": "index.js",
   "scripts": {
     "dev": "vite playground --host 192.168.0.180",
+    "build:pwa": "vite build playground --outDir ../pwa-dist --emptyOutDir --base ./",
+    "preview:pwa": "node scripts/preview-pwa.mjs",
+    "pwa:preview": "node scripts/preview-pwa.mjs",
     "build": "tsup src/index.ts --format esm,cjs --dts",
     "watch": "tsup src/index.ts --watch"
   },

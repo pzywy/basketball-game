@@ -1,6 +1,18 @@
 <!doctype html>
 
-<html>
+<html lang="pl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#0f202c">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Basket">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="apple-touch-icon" href="icons/icon-192.png">
+</head>
 
 <style>
     html {
@@ -25,6 +37,8 @@
         width: min(100vw, calc(100svh * 9 / 19.5));
         height: min(100svh, calc(100vw * 19.5 / 9));
         box-shadow: 0 0 40px rgba(0, 0, 0, 0.34);
+        position: relative;
+        overflow: hidden;
     }
 
     canvas {
@@ -34,6 +48,57 @@
         max-width: 100%;
         max-height: 100%;
     }
+
+    .menu-toggle {
+        position: absolute;
+        top: max(14px, env(safe-area-inset-top));
+        right: max(14px, env(safe-area-inset-right));
+        width: 48px;
+        height: 48px;
+        border: 0;
+        border-radius: 50%;
+        background: rgba(15, 32, 44, 0.78);
+        color: #ffffff;
+        font-size: 26px;
+        line-height: 1;
+        display: grid;
+        place-items: center;
+        z-index: 10;
+        touch-action: manipulation;
+    }
+
+    .menu-panel {
+        position: absolute;
+        top: calc(max(14px, env(safe-area-inset-top)) + 58px);
+        right: max(14px, env(safe-area-inset-right));
+        width: min(220px, calc(100% - 28px));
+        padding: 10px;
+        border-radius: 8px;
+        background: rgba(15, 32, 44, 0.92);
+        display: grid;
+        gap: 8px;
+        z-index: 10;
+        box-shadow: 0 16px 32px rgba(0, 0, 0, 0.28);
+    }
+
+    .menu-panel[hidden] {
+        display: none;
+    }
+
+    .menu-panel button {
+        min-height: 44px;
+        border: 0;
+        border-radius: 6px;
+        background: rgba(255, 255, 255, 0.12);
+        color: #ffffff;
+        font: 700 15px Arial, sans-serif;
+        touch-action: manipulation;
+    }
+
+    .menu-panel button:active,
+    .menu-toggle:active {
+        transform: scale(0.98);
+    }
 </style>
 
 <body>
@@ -41,6 +106,14 @@
 
 <div class="container">
     <canvas id="game"></canvas>
+    <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Otwórz menu" aria-expanded="false">
+        ≡
+    </button>
+    <div class="menu-panel" id="menu-panel" hidden>
+        <button type="button"></button>
+        <button type="button"></button>
+        <button type="button" id="restart-game">zacznij ponownie</button>
+    </div>
 </div>
 
 <script type="module" src="main.ts"></script>

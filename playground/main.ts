@@ -1,5 +1,9 @@
 import {BasketballGame}
     from "../src";
+import {registerServiceWorker}
+    from "./registerServiceWorker";
+
+registerServiceWorker();
 
 const canvas =
     document.querySelector(
@@ -10,3 +14,46 @@ const game =
     new BasketballGame(canvas);
 
 game.start();
+
+const menuToggle =
+    document.querySelector(
+        "#menu-toggle"
+    ) as HTMLButtonElement;
+
+const menuPanel =
+    document.querySelector(
+        "#menu-panel"
+    ) as HTMLDivElement;
+
+const restartButton =
+    document.querySelector(
+        "#restart-game"
+    ) as HTMLButtonElement;
+
+const setMenuOpen = (open: boolean) => {
+    menuPanel.hidden = !open;
+    game.setPaused(open);
+    menuToggle.setAttribute(
+        "aria-expanded",
+        String(open)
+    );
+};
+
+menuToggle.addEventListener("pointerdown", event => {
+    event.stopPropagation();
+});
+
+menuPanel.addEventListener("pointerdown", event => {
+    event.stopPropagation();
+});
+
+menuToggle.addEventListener("click", event => {
+    event.stopPropagation();
+    setMenuOpen(menuPanel.hidden);
+});
+
+restartButton.addEventListener("click", event => {
+    event.stopPropagation();
+    game.restart();
+    setMenuOpen(false);
+});

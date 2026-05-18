@@ -20,6 +20,11 @@ export const GAME_CONFIG = {
         sensorHeightInBallRadii: 0.16,
         minSensorHeight: 5
     },
+    shot: {
+        force: 0.06,
+        verticalBoost: 2.05,
+        spin: 0.0018
+    },
     difficulty: {
         slowHorizontalSpeed: 0.0015,
         fastHorizontalSpeed: 0.0027,
@@ -45,7 +50,7 @@ export function getDifficultySettings(score: number): DifficultySettings {
     const {difficulty, hoop} =
         GAME_CONFIG;
 
-    const scoreMod = 10;
+    const scoreMod = 5;
 
     if (score >= 5 * scoreMod) {
         return {
