@@ -1,21 +1,23 @@
 import {Application, Text} from "pixi.js";
-import {Engine, Events, Runner} from "matter-js";
+import {Engine, Events} from "matter-js";
 import {Ball} from "./Ball";
 import {Court} from "./Court";
 import {Hoop} from "./Hoop";
 import {InputController} from "./InputController";
 import {createLayout, GameLayout} from "./Layout";
+import {GAME_CONFIG} from "./GameConfig";
 
 type BallState =
     "ready"
     | "shot"
     | "scored";
 
+//TODO we need to prvent ball 'lock on the hoop' - either add some force that will make it always fall or make countdown on ball with no move and reset
+//TODO very rare but sometimes ball scores double - we need to make sure it won't happen
 export class BasketballGame {
     private readonly app = new Application();
 
     private engine!: Engine;
-    private runner!: Runner;
     private layout!: GameLayout;
 
     private ball!: Ball;
@@ -27,6 +29,7 @@ export class BasketballGame {
     private canScore = true;
     private score = 0;
     private activeDifficultyScore = 0;
+    //TODO consider keeping ballState in Ball class
     private ballState: BallState = "ready";
     private floorResetAt: number | null = null;
     private paused = false;
@@ -61,6 +64,7 @@ export class BasketballGame {
     }
 
     restart() {
+        //TODO score could be moved to new class
         this.score = 0;
         this.activeDifficultyScore = 0;
         this.scoreText.text = "0";
@@ -69,15 +73,11 @@ export class BasketballGame {
 
     setPaused(paused: boolean) {
         this.paused = paused;
-        this.runner.enabled = !paused;
     }
 
     private createPhysics() {
         this.engine = Engine.create();
-        this.engine.gravity.y = 1.05;
-
-        this.runner = Runner.create();
-        Runner.run(this.runner, this.engine);
+        this.engine.gravity.y = GAME_CONFIG.game.gravity;
     }
 
     private createWorld() {
@@ -105,8 +105,7 @@ export class BasketballGame {
             }
         });
 
-        this.scoreText.x = this.layout.ballRadius * 0.55;
-        this.scoreText.y = this.layout.ballRadius * 0.4;
+        this.updateScorePosition()
         this.app.stage.addChild(this.scoreText);
     }
 
@@ -146,10 +145,12 @@ export class BasketballGame {
     }
 
     private startLoop() {
-        this.app.ticker.add(() => {
+        this.app.ticker.add((ticker) => {
             if (this.paused) {
                 return;
             }
+
+            Engine.update(this.engine, ticker.deltaMS)
 
             const now =
                 performance.now();
@@ -188,6 +189,7 @@ export class BasketballGame {
             || x > this.layout.width + this.layout.ballRadius * 4
             || y > this.layout.height + this.layout.ballRadius * 4;
 
+        //TODO moving ball on the floor should allow to change it's position, without resetting state. only letting it go should reset
         const rollingOnFloor =
             this.ballState !== "ready"
             && this.floorResetAt === null
@@ -226,10 +228,13 @@ export class BasketballGame {
         this.resetBall();
         this.input.resize();
 
-        this.scoreText.style.fontSize = Math.max(24, this.layout.ballRadius * 0.86);
-        this.scoreText.x = this.layout.ballRadius * 0.55;
-        this.scoreText.y = this.layout.ballRadius * 0.4;
     };
+
+    updateScorePosition() {
+        this.scoreText.style.fontSize = Math.max(24, this.layout.ballRadius * 0.86);
+        this.scoreText.x = 5;
+        this.scoreText.y = 5;
+    }
 
     private createCurrentLayout() {
         return createLayout(

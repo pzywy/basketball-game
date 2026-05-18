@@ -2,7 +2,7 @@ import {Application, Container, Graphics} from "pixi.js";
 import {Bodies, Body, World} from "matter-js";
 import {GameLayout} from "./Layout";
 import {GAME_CONFIG, getDifficultySettings} from "./GameConfig";
-import {clamp} from "./math";
+import {clamp, drawHalfEllipse} from "./math";
 
 export class Hoop {
     readonly leftRim: Body;
@@ -175,12 +175,12 @@ export class Hoop {
 
         const boardHeight =
             rimWidth * 1.15;
-
+        //TODO make backboard center
         this.backboard
             .clear()
             .roundRect(
-                -boardWidth * 0.35,
-                -boardHeight * 0.98,
+                -boardWidth * 0.5,
+                -boardHeight * 0.70,
                 boardWidth,
                 boardHeight,
                 8
@@ -188,10 +188,10 @@ export class Hoop {
             .fill({color: 0xf7fbff, alpha: 0.82})
             .stroke({width: 4, color: 0x5d7890})
             .roundRect(
-                -rimWidth * 0.24,
-                -boardHeight * 0.68,
-                rimWidth * 0.58,
-                boardHeight * 0.42,
+                -boardWidth * 0.25,
+                -boardHeight * 0.47,
+                boardWidth * 0.5,
+                boardHeight * 0.4,
                 4
             )
             .stroke({width: 3, color: 0xc3532f});
@@ -201,11 +201,14 @@ export class Hoop {
             .ellipse(0, 0, rimWidth / 2, rimThickness)
             .stroke({width: Math.max(4, rimThickness * 0.72), color: 0x9f2f18});
 
-        this.rimFront
-            .clear()
-            .moveTo(-rimWidth / 2, 0)
-            .lineTo(rimWidth / 2, 0)
-            .stroke({width: Math.max(4, rimThickness * 0.82), color: 0xff6b35});
+        drawHalfEllipse(
+            this.rimFront,
+            rimWidth / 2,
+            rimThickness
+        ).stroke({
+            width: Math.max(4, rimThickness * 0.82),
+            color: 0x9f2f18
+        });
 
         this.netBack.clear();
         this.netFront.clear();

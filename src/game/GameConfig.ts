@@ -1,4 +1,7 @@
 export const GAME_CONFIG = {
+    game: {
+        gravity: 1.2,
+    },
     layout: {
         baseWidth: 390,
         minScale: 0.9,
@@ -23,7 +26,9 @@ export const GAME_CONFIG = {
     shot: {
         force: 0.06,
         verticalBoost: 2.05,
-        spin: 0.0018
+        spin: 0.0018,
+        minYVelocity: 20,
+        maxYVelocity: 40,
     },
     difficulty: {
         slowHorizontalSpeed: 0.0015,

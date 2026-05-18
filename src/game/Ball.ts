@@ -1,9 +1,10 @@
 import {Application, Graphics} from "pixi.js";
 import {Bodies, Body, World} from "matter-js";
 import {GameLayout} from "./Layout";
-import {Point} from "./math";
+import {clamp, Point} from "./math";
 import {GAME_CONFIG} from "./GameConfig";
 
+//TODO make ball slightly smaller, on the way up to simulate 'going away'. Remember to reset it on reset
 export class Ball {
     readonly body: Body;
 
@@ -63,15 +64,17 @@ export class Ball {
         const dy =
             start.y - end.y;
 
-        const {shot} =
+        const {shot,} =
             GAME_CONFIG;
 
         const force =
             shot.force * layout.scale;
 
+        const velocityY = dy > 0 ? clamp(dy * force * shot.verticalBoost, shot.minYVelocity, shot.maxYVelocity) : 0;
+
         Body.setVelocity(this.body, {
             x: dx * force,
-            y: -dy * force * shot.verticalBoost
+            y: -velocityY
         });
 
         Body.setAngularVelocity(this.body, dx * shot.spin);

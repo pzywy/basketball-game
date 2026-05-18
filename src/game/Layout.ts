@@ -1,6 +1,8 @@
 import {clamp, Point} from "./math";
 import {GAME_CONFIG} from "./GameConfig";
 
+//TODO on pwa there is an issue with layout - top of the page is overlayed by phone UI. How to fix it?
+//TODO move types to seperate file
 export interface GameLayout {
     width: number;
     height: number;
