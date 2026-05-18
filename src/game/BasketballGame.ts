@@ -1,5 +1,5 @@
 import {Application, Text} from "pixi.js";
-import {Engine, Events} from "matter-js";
+import Matter, {Engine, Events} from "matter-js";
 import {Ball} from "./Ball";
 import {Court} from "./Court";
 import {Hoop} from "./Hoop";
@@ -113,7 +113,7 @@ export class BasketballGame {
     }
 
     private setupScoreDetection() {
-        Events.on(this.engine, "collisionStart", (event) => {
+        Events.on(this.engine, "collisionStart", (event: Matter.IEventCollision<Engine>) => {
             for (const pair of event.pairs) {
                 const bodies = [
                     pair.bodyA,

@@ -59,7 +59,7 @@ export class Hoop {
         this.setPosition(layout.hoop.x, layout.hoop.y);
     }
 
-    //TODO when pausing and unpausing, now is absolute - need to fix it
+    //TODO when pausing and unpausing, now is absolute (should use delta) - need to fix it
     update(score: number, now: number) {
         const settings =
             getDifficultySettings(score);
