@@ -1,15 +1,5 @@
 import {Graphics} from "pixi.js";
 
-export function clamp(value: number, min: number, max: number) {
-    return Math.max(min, Math.min(max, value));
-}
-
-export interface Point {
-    x: number;
-    y: number;
-}
-
-
 export function drawHalfEllipse(
     g: Graphics,
     rx: number,

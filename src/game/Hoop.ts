@@ -2,7 +2,8 @@ import {Application, Container, Graphics} from "pixi.js";
 import {Bodies, Body, World} from "matter-js";
 import {GameLayout} from "./Layout";
 import {GAME_CONFIG, getDifficultySettings} from "./GameConfig";
-import {clamp, drawHalfEllipse} from "./math";
+import {clamp} from "./utils/math";
+import {drawHalfEllipse} from "./utils/drawHalfEllipse";
 
 export class Hoop {
     readonly leftRim: Body;
@@ -16,6 +17,7 @@ export class Hoop {
     private readonly rimFront = new Graphics();
     private readonly netBack = new Graphics();
     private readonly netFront = new Graphics();
+    //TODO not all of this constants are used
     private rimBodySize = 10;
     private sensorBodyWidth = 80;
     private sensorBodyHeight = 5;
@@ -28,6 +30,7 @@ export class Hoop {
     ) {
         this.leftRim = Bodies.rectangle(0, 0, 10, 10, {isStatic: true});
         this.rightRim = Bodies.rectangle(0, 0, 10, 10, {isStatic: true});
+        //TODO sensor should scale with rim width
         this.sensor = Bodies.rectangle(0, 0, 80, 5, {
             isStatic: true,
             isSensor: true
@@ -39,6 +42,7 @@ export class Hoop {
             this.sensor
         ]);
 
+        //TODO we should have some configuration with zIndexes to keep track of it
         this.backLayer.zIndex = 5;
         this.frontLayer.zIndex = 30;
         this.backLayer.addChild(this.backboard, this.netBack, this.rimBack);
@@ -55,6 +59,7 @@ export class Hoop {
         this.setPosition(layout.hoop.x, layout.hoop.y);
     }
 
+    //TODO when pausing and unpausing, now is absolute - need to fix it
     update(score: number, now: number) {
         const settings =
             getDifficultySettings(score);
@@ -125,6 +130,7 @@ export class Hoop {
         });
     }
 
+    //TODO this name seems off
     private resizePhysics() {
         const {rimThickness, sensorHeight} =
             this.layout.hoop;
@@ -175,7 +181,6 @@ export class Hoop {
 
         const boardHeight =
             rimWidth * 1.15;
-        //TODO make backboard center
         this.backboard
             .clear()
             .roundRect(

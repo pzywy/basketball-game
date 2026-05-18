@@ -1,10 +1,11 @@
 import {Application, Graphics} from "pixi.js";
 import {Bodies, Body, World} from "matter-js";
 import {GameLayout} from "./Layout";
-import {clamp, Point} from "./math";
+import {clamp, Point} from "./utils/math";
 import {GAME_CONFIG} from "./GameConfig";
 
 //TODO make ball slightly smaller, on the way up to simulate 'going away'. Remember to reset it on reset
+//To consider (maybe make it as an option in GameConfig) - ball could slowly disappear instead of dropping after scoring
 export class Ball {
     readonly body: Body;
 
@@ -28,6 +29,7 @@ export class Ball {
             layout.ballSpawn.y,
             this.radius,
             {
+                friction: 0.3,
                 restitution: 0.72,
                 frictionAir: 0.012,
                 density: 0.002

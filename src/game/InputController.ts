@@ -1,5 +1,5 @@
 import {Application, FederatedPointerEvent} from "pixi.js";
-import {Point} from "./math";
+import {Point} from "./utils/math";
 
 interface InputControllerOptions {
     canStartShot: () => boolean;

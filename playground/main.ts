@@ -15,7 +15,8 @@ const game =
 
 game.start();
 
-//TODO panel should be inside game (here is just playground for testing)
+//TODO panel should be inside game (here is just playground for testing) Make this as new class, make sure to make this open for adding more elements to click in menu
+
 const menuToggle =
     document.querySelector(
         "#menu-toggle"

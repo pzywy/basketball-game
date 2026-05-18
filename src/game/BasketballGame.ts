@@ -14,6 +14,8 @@ type BallState =
 
 //TODO we need to prvent ball 'lock on the hoop' - either add some force that will make it always fall or make countdown on ball with no move and reset
 //TODO very rare but sometimes ball scores double - we need to make sure it won't happen
+//TODO we could add option to have 'lifes' - add this as gameConfig (-1 means infinite, as it is now) if other number, we have xBalls to use (represent it bellow score with small ball), after we run out of balls and fail to shoot we get game over and final score
+//TODO sometimes ball stays long time on hoop (because hoop is moving), thing how to avoid that
 export class BasketballGame {
     private readonly app = new Application();
 
@@ -94,6 +96,7 @@ export class BasketballGame {
         });
     }
 
+    //TODO move scoreboard to independent file
     private createScoreboard() {
         this.scoreText = new Text({
             text: "0",
@@ -232,6 +235,7 @@ export class BasketballGame {
 
     updateScorePosition() {
         this.scoreText.style.fontSize = Math.max(24, this.layout.ballRadius * 0.86);
+        //TODO move this to configuration
         this.scoreText.x = 5;
         this.scoreText.y = 5;
     }

@@ -1,4 +1,4 @@
-import {clamp, Point} from "./math";
+import {clamp, Point} from "./utils/math";
 import {GAME_CONFIG} from "./GameConfig";
 
 //TODO on pwa there is an issue with layout - top of the page is overlayed by phone UI. How to fix it?
